@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kế hoạch cho thuê xe máy — Say Mơ Homestay</title>
+<meta name="claude:search" content="Bảng tính kế hoạch kinh doanh cho thuê xe máy kèm homestay. Kéo các thanh giả định như số xe, giá mua, giá thuê, tỉ lệ thuê, chi phí, giá thanh lý để xem vốn, dòng tiền, thời gian hoàn vốn và lãi ròng. Có biểu đồ tiền lũy kế theo tháng và biểu đồ cột so sánh số xe.">
+<style>
+  :root {
+    --teal-900: #134e4a; --teal-700: #0f766e; --teal-600: #0d9488; --teal-100: #ccfbf1; --teal-50: #f0fdfa;
+    --ink: #1f2937; --ink-2: #666666; --line: #e7e7e7; --bg: #f6f6f4; --surface: #ffffff; --red: #b91c1c;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { max-width: 1240px; margin: 0 auto; padding: 24px 20px 4px; }
+  h1 { font-size: 24px; line-height: 1.3; margin: 0; color: var(--teal-900); }
+  .sub { color: var(--ink-2); margin: 2px 0 0; font-size: 14px; }
+  .layout { max-width: 1240px; margin: 0 auto; padding: 16px 20px 64px; display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: start; }
+  aside { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--teal-700); margin: 14px 0 6px; }
+  aside h2:first-child { margin-top: 0; }
+  .ctl { margin: 8px 0 12px; }
+  .ctl .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .ctl .top span:first-child { color: var(--ink-2); }
+  .ctl .top b { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+  input[type=range] { width: 100%; accent-color: var(--teal-600); margin: 4px 0 0; }
+  .seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 4px; margin-top: 4px; }
+  .seg button { font: inherit; font-size: 13px; padding: 5px 0; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; cursor: pointer; color: var(--ink); }
+  .seg button[aria-pressed=true] { background: var(--teal-700); border-color: var(--teal-700); color: #fff; }
+  .reset { width: 100%; margin-top: 8px; font: inherit; font-size: 13px; padding: 7px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; cursor: pointer; color: var(--ink-2); }
+  .layout > * { min-width: 0; }
+  section { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  section h2 { font-size: 16px; color: var(--teal-900); margin: 0 0 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .kpi b { display: block; font-size: 22px; line-height: 1.25; color: var(--teal-700); font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 12px; color: var(--ink-2); }
+  .verdict { background: var(--teal-50); border-left: 4px solid var(--teal-600); padding: 10px 14px; border-radius: 0 10px 10px 0; margin-bottom: 16px; font-size: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); margin: 0 0 6px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { font: 11px system-ui, sans-serif; fill: var(--ink-2); }
+  .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.1); padding: 8px 10px; font-size: 12.5px; white-space: nowrap; opacity: 0; transition: opacity .1s; z-index: 2; }
+  .tip .r { display: flex; justify-content: space-between; gap: 14px; }
+  .tip .r span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--teal-900); font-weight: 600; background: var(--teal-50); }
+  tr.total td { font-weight: 700; }
+  tr.hl td { background: var(--teal-50); }
+  .neg { color: var(--red); }
+  .note { color: var(--ink-2); font-size: 12.5px; }
+  details summary { cursor: pointer; color: var(--teal-700); font-size: 13px; margin-top: 6px; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  li { margin: 4px 0; font-size: 14px; }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media print {
+    aside { display: none; } .layout { grid-template-columns: 1fr; }
+    section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kế hoạch kinh doanh cho thuê xe máy</h1>
+  <p class="sub">Say Mơ Homestay · Đà Lạt · 8 phòng · lập 12/2026 · kéo các thanh bên trái để thay giả định</p>
+</header>
+
+<div class="layout">
+  <aside id="controls" aria-label="Giả định"></aside>
+
+  <div>
+    <div class="kpis">
+      <div class="kpi"><b id="k-cap"></b><span>Vốn ban đầu</span></div>
+      <div class="kpi"><b id="k-cf"></b><span>Dòng tiền ròng / tháng (kịch bản Vừa)</span></div>
+      <div class="kpi"><b id="k-pb"></b><span>Hoàn vốn bằng tiền thuê</span></div>
+      <div class="kpi"><b id="k-profit"></b><span id="k-profit-l">Lãi ròng khi thanh lý</span></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+
+    <section>
+      <h2>Tiền lũy kế theo tháng</h2>
+      <p class="note">Bắt đầu âm bằng số vốn bỏ ra, mỗi tháng cộng dòng tiền ròng. Cắt đường 0 là hoàn vốn. Chấm cuối mỗi đường là số tiền sau khi bán xe ở tháng thanh lý.</p>
+      <div class="legend" id="lg-cum"></div>
+      <div class="chart" id="c-cum"></div>
+    </section>
+
+    <section>
+      <h2>Mua bao nhiêu xe là vừa?</h2>
+      <p class="note" id="demand-text"></p>
+      <div class="chart" id="c-fleet"></div>
+      <details><summary>Xem bảng số liệu</summary><table id="t-demand"></table></details>
+    </section>
+
+    <section>
+      <h2>Doanh thu và chi phí vận hành mỗi năm</h2>
+      <table id="t-ops"></table>
+    </section>
+
+    <section>
+      <h2>Lãi ròng theo thời gian giữ xe và giá thanh lý (kịch bản Vừa)</h2>
+      <table id="t-exit"></table>
+      <p class="note">Thanh lý 70–75% là khá lạc quan với xe cũ chạy cho thuê 2–3 năm (25.000–40.000 km). Cột 60% để xem phương án xấu.</p>
+    </section>
+
+    <section>
+      <h2>Vốn đầu tư ban đầu</h2>
+      <table id="t-cap"></table>
+    </section>
+
+    <section>
+      <h2>Giả định dùng trong bảng tính</h2>
+      <ul>
+        <li><b>Tỉ lệ thuê</b>: phần trăm số ngày một xe có khách. Kịch bản Thấp và Cao lệch 15 điểm so với kịch bản Vừa bạn chọn; ngày lễ luôn kín hơn ngày thường.</li>
+        <li><b>Ngày lễ khoảng 20 ngày/năm</b>: Tết Dương lịch, Tết Nguyên đán (khoảng 9 ngày nghỉ liền), Giỗ Tổ, 30/4–1/5, 2/9, cộng các ngày cuối tuần nối vào kỳ nghỉ.</li>
+        <li><b>Chuẩn bị mỗi xe</b>: sang tên và lệ phí khoảng 0,4tr, GPS 0,6tr, 2 mũ và 2 áo mưa 0,4tr, bảo dưỡng tổng trước khi cho thuê khoảng 1tr.</li>
+        <li><b>Bảo dưỡng theo ngày thuê</b>: khách đi khoảng 60–100 km/ngày; đường dốc Đà Lạt làm phanh, lốp, dây curoa mòn nhanh hơn.</li>
+        <li><b>Chi phí cố định mỗi xe/năm</b>: bảo hiểm bắt buộc và mất cắp, sim GPS, thay mũ và áo mưa, bảo dưỡng định kỳ dù không có khách.</li>
+        <li><b>Thuế 10%</b>: giả định hộ kinh doanh cho thuê tài sản chịu 5% GTGT và 5% TNCN. Mức thật phụ thuộc tổng doanh thu cả homestay, nên hỏi lại kế toán.</li>
+        <li><b>Không tính lương</b>: anh chị tự giao nhận xe. Nếu thuê người thì cộng thêm khoản này.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Rủi ro và cách giảm</h2>
+      <table>
+        <thead><tr><th>Rủi ro</th><th style="text-align:left">Cách giảm</th></tr></thead>
+        <tbody>
+          <tr><td>Xe ít khách thuê (lớn nhất)</td><td style="text-align:left">Bắt đầu 5 xe; mời thuê xe ngay trong tin nhắn xác nhận đặt phòng; nhận thêm khách vãng lai hoặc làm đối tác với homestay gần đó.</td></tr>
+          <tr><td>Mất xe, khách không trả</td><td style="text-align:left">Giữ CCCD hoặc hộ chiếu bản gốc, nhận cọc, lắp GPS, chụp ảnh xe lúc giao và lúc nhận.</td></tr>
+          <tr><td>Khách làm hư xe</td><td style="text-align:left">Hợp đồng ghi rõ khách đền theo giá sửa ở tiệm; quay video tình trạng xe lúc giao; đã trích dự phòng theo % doanh thu.</td></tr>
+          <tr><td>Tai nạn, khách không có bằng</td><td style="text-align:left">Chỉ cho thuê khi có bằng A1/A trở lên; mũ bảo hiểm đạt chuẩn; bảo hiểm trách nhiệm dân sự bắt buộc.</td></tr>
+          <tr><td>Xe cũ hỏng giữa đường</td><td style="text-align:left">Chọn xe đời gần, giấy tờ chính chủ; bảo dưỡng theo km; đưa khách số tiệm sửa xe quen.</td></tr>
+          <tr><td>Bán lại được giá thấp</td><td style="text-align:left">Giữ sổ bảo dưỡng, bán trước khi xe quá 3 năm hoặc 40.000 km.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Cách triển khai đề xuất</h2>
+      <ul>
+        <li><b>Tháng 1–3</b>: mua 5 xe, chuẩn bị hợp đồng thuê mẫu, mũ, áo mưa, GPS. Ghi lại mỗi ngày có bao nhiêu xe được thuê.</li>
+        <li><b>Sau 3 tháng</b>: tỉ lệ thuê ngày thường trên 55%, hoặc có ngày phải từ chối khách vì hết xe, thì mua thêm 1–2 xe. Dưới 30% thì giữ 5 xe và đẩy mạnh mời khách.</li>
+        <li><b>Mua trước mùa cao điểm</b>: chuẩn bị xong trước Tết Nguyên đán, khi giá thuê cao hơn mà xe lại kín.</li>
+        <li><b>Sổ sách riêng</b>: ghi doanh thu và chi phí xe tách khỏi tiền phòng để biết mảng này lời thật bao nhiêu.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+// ---------------------------------------------------------------- Giả định
+// Đơn vị tiền trong mô hình: nghìn đồng.
+const DEFAULTS = {
+  n: 6, price: 16000, setup: 2400, pn: 120, ph: 200, hd: 20,
+  uv: 45, uhv: 85, mpd: 25, cpd: 10, fix: 1300, res: 5, tax: 10,
+  months: 24, exit: 70, occ: 60, rr: 40, bpr: 1.3,
+};
+const S = { ...DEFAULTS };
+
+const tr = (k) => (k / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + " tr";
+const vnd = (k) => Math.round(k * 1000).toLocaleString("vi-VN");
+const k = (v) => Math.round(v).toLocaleString("vi-VN") + "k";
+const pc = (v) => v.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + "%";
+
+const CONTROLS = [
+  ["Đội xe"],
+  { id: "n", label: "Số xe", seg: [3, 4, 5, 6, 7, 8, 9, 10] },
+  { id: "price", label: "Giá mua mỗi xe", min: 12000, max: 22000, step: 500, fmt: tr },
+  { id: "setup", label: "Chuẩn bị mỗi xe (giấy tờ, GPS, mũ…)", min: 0, max: 5000, step: 100, fmt: tr },
+  ["Giá thuê"],
+  { id: "pn", label: "Ngày thường", min: 80, max: 200, step: 10, fmt: k },
+  { id: "ph", label: "Ngày lễ", min: 120, max: 350, step: 10, fmt: k },
+  { id: "hd", label: "Số ngày lễ mỗi năm", min: 0, max: 40, step: 1, fmt: (v) => v + " ngày" },
+  ["Tỉ lệ xe được thuê (kịch bản Vừa)"],
+  { id: "uv", label: "Ngày thường", min: 10, max: 90, step: 5, fmt: pc },
+  { id: "uhv", label: "Ngày lễ", min: 30, max: 100, step: 5, fmt: pc },
+  ["Chi phí vận hành"],
+  { id: "mpd", label: "Bảo dưỡng mỗi ngày thuê", min: 0, max: 60, step: 5, fmt: k },
+  { id: "cpd", label: "Rửa xe, giao nhận mỗi ngày thuê", min: 0, max: 40, step: 5, fmt: k },
+  { id: "fix", label: "Cố định mỗi xe/năm (bảo hiểm, GPS…)", min: 0, max: 4000, step: 100, fmt: tr },
+  { id: "res", label: "Dự phòng hư hỏng", min: 0, max: 15, step: 1, fmt: (v) => v + "% doanh thu" },
+  { id: "tax", label: "Thuế", min: 0, max: 15, step: 1, fmt: (v) => v + "% doanh thu" },
+  ["Thanh lý"],
+  { id: "months", label: "Giữ xe", min: 6, max: 48, step: 6, fmt: (v) => v + " tháng" },
+  { id: "exit", label: "Giá bán lại", min: 40, max: 90, step: 5, fmt: (v) => v + "% giá mua" },
+  ["Nhu cầu từ 8 phòng"],
+  { id: "occ", label: "Công suất phòng", min: 20, max: 100, step: 5, fmt: pc },
+  { id: "rr", label: "Phòng có thuê xe", min: 10, max: 100, step: 5, fmt: pc },
+  { id: "bpr", label: "Số xe mỗi phòng thuê", min: 1, max: 2, step: 0.1, fmt: (v) => v.toLocaleString("vi-VN") + " xe" },
+];
+
+function buildControls() {
+  const el = document.getElementById("controls");
+  el.innerHTML = CONTROLS.map((c) => {
+    if (Array.isArray(c)) return `<h2>${c[0]}</h2>`;
+    if (c.seg) {
+      return `<div class="ctl"><div class="top"><span>${c.label}</span></div><div class="seg" role="group">` +
+        c.seg.map((v) => `<button type="button" data-id="${c.id}" data-v="${v}" aria-pressed="${S[c.id] === v}">${v}</button>`).join("") +
+        `</div></div>`;
+    }
+    return `<div class="ctl"><div class="top"><span>${c.label}</span><b id="v-${c.id}"></b></div>` +
+      `<input type="range" id="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${S[c.id]}" aria-label="${c.label}"></div>`;
+  }).join("") + `<button class="reset" type="button" id="reset">Về giả định ban đầu</button>`;
+
+  el.querySelectorAll("input[type=range]").forEach((inp) =>
+    inp.addEventListener("input", () => { S[inp.id] = Number(inp.value); render(); }));
+  el.querySelectorAll(".seg button").forEach((b) =>
+    b.addEventListener("click", () => {
+      S[b.dataset.id] = Number(b.dataset.v);
+      el.querySelectorAll(`.seg button[data-id="${b.dataset.id}"]`).forEach((x) => x.setAttribute("aria-pressed", x === b));
+      render();
+    }));
+  document.getElementById("reset").addEventListener("click", () => { Object.assign(S, DEFAULTS); buildControls(); render(); });
+}
+
+// ---------------------------------------------------------------- Mô hình
+function perBike(u, uh) {
+  const dN = (365 - S.hd) * u, dH = S.hd * uh, days = dN + dH;
+  const rev = dN * S.pn + dH * S.ph;
+  const variable = days * (S.mpd + S.cpd);
+  const reserve = rev * S.res / 100, tax = rev * S.tax / 100;
+  const opex = variable + S.fix + reserve + tax;
+  return { days, rev, variable, fixed: S.fix, reserve, tax, opex, net: rev - opex };
+}
+function scenarios() {
+  const u = S.uv / 100, uh = S.uhv / 100, cl = (x) => Math.min(1, Math.max(0, x));
+  return [
+    { name: "Thấp", color: "var(--s1)", u: cl(u - 0.15), uh: cl(uh - 0.15) },
+    { name: "Vừa", color: "var(--s2)", u, uh },
+    { name: "Cao", color: "var(--s3)", u: cl(u + 0.15), uh: cl(uh + 0.1) },
+  ].map((s) => ({ ...s, m: perBike(s.u, s.uh) }));
+}
+const capital = (n = S.n) => (S.price + S.setup) * n;
+const exitValue = (n = S.n) => S.price * S.exit / 100 * n;
+const months = (m) => (m > 0 ? Math.ceil(m) + " tháng" : "—");
+
+// ---------------------------------------------------------------- Biểu đồ
+const NS = "http://www.w3.org/2000/svg";
+function niceTicks(lo, hi, count = 5) {
+  const span = hi - lo || 1, raw = span / count, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((s) => s >= raw);
+  const ticks = [];
+  const end = Math.ceil(hi / step) * step;
+  for (let v = Math.floor(lo / step) * step; v <= end + 1e-9; v += step) ticks.push(v);
+  return ticks;
+}
+function tipAt(box, tip, x, y, html) {
+  tip.innerHTML = html;
+  tip.style.opacity = 1;
+  const bw = box.clientWidth, tw = tip.offsetWidth;
+  tip.style.left = Math.min(Math.max(0, x + 12), bw - tw) + "px";
+  tip.style.top = Math.max(0, y - 10) + "px";
+}
+
+function cumulativeChart(scen) {
+  const box = document.getElementById("c-cum");
+  const W = Math.max(300, box.clientWidth), H = W < 500 ? 260 : 300, m = { l: 50, r: W < 500 ? 84 : 110, t: 14, b: 30 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const T = S.months, cap = capital(), ex = exitValue();
+  const series = scen.map((s) => {
+    const monthly = (s.m.net * S.n) / 12;
+    return { ...s, monthly, pts: Array.from({ length: T + 1 }, (_, i) => -cap + monthly * i), end: -cap + monthly * T + ex };
+  });
+  const all = series.flatMap((s) => [...s.pts, s.end]).concat(0);
+  const ticks = niceTicks(Math.min(...all), Math.max(...all));
+  const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const X = (i) => m.l + (i / T) * iw, Y = (v) => m.t + ih - ((v - y0) / (y1 - y0)) * ih;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tiền lũy kế theo tháng cho ba kịch bản">`;
+  for (const t of ticks) {
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t === 0 ? "#9ca3af" : "var(--line)"}" stroke-width="1" ${t === 0 ? 'stroke-dasharray="4 3"' : ""}/>`;
+    svg += `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${(t / 1000).toLocaleString("vi-VN")} tr</text>`;
+  }
+  svg += `<text x="${m.l + 4}" y="${Y(0) - 5}">Hoàn vốn</text>`;
+  const step = T <= 24 && W >= 500 ? 6 : 12;
+  for (let i = 0; i <= T; i += step) svg += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${i === 0 ? "Tháng 0" : i}</text>`;
+  // Đường thanh lý
+  svg += `<line x1="${X(T)}" x2="${X(T)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--line)" stroke-width="1"/>`;
+  for (const s of series) {
+    const d = s.pts.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+    svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
+    // Bước nhảy khi bán xe
+    svg += `<line x1="${X(T)}" x2="${X(T)}" y1="${Y(s.pts[T])}" y2="${Y(s.end)}" stroke="${s.color}" stroke-width="2" stroke-dasharray="3 3"/>`;
+    svg += `<circle cx="${X(T)}" cy="${Y(s.end)}" r="5" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`;
+  }
+  // Nhãn cuối đường, giãn ra để khỏi chồng nhau
+  const labels = series.map((s) => ({ s, y: Y(s.end) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
+  for (const { s, y } of labels) svg += `<text x="${X(T) + 9}" y="${y + 4}" style="fill:var(--ink);font-weight:600">${s.name} ${tr(s.end)}</text>`;
+  svg += `<line id="cx" y1="${m.t}" y2="${m.t + ih}" stroke="#9ca3af" stroke-width="1" opacity="0"/>`;
+  svg += `<rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="tip"></div>`;
+  box.innerHTML = svg;
+
+  document.getElementById("lg-cum").innerHTML = series
+    .map((s) => `<span><i style="background:${s.color}"></i>${s.name}: thuê ${pc(s.u * 100)} ngày thường, ${pc(s.uh * 100)} ngày lễ</span>`).join("");
+
+  const svgEl = box.querySelector("svg"), tip = box.querySelector(".tip"), cx = box.querySelector("#cx");
+  const hit = box.querySelector("#hit");
+  const move = (ev) => {
+    const r = svgEl.getBoundingClientRect(), sx = W / r.width;
+    const px = (ev.clientX - r.left) * sx;
+    const i = Math.round(Math.min(T, Math.max(0, ((px - m.l) / iw) * T)));
+    cx.setAttribute("x1", X(i)); cx.setAttribute("x2", X(i)); cx.setAttribute("opacity", 1);
+    const rows = series.map((s) => `<div class="r"><span><i style="background:${s.color}"></i>${s.name}</span><span>${tr(s.pts[i])}</span></div>`).join("");
+    const extra = i === T ? `<div class="note" style="margin-top:4px">Sau khi bán xe: ${series.map((s) => `${s.name} ${tr(s.end)}`).join(" · ")}</div>` : "";
+    tipAt(box, tip, X(i) / sx, (ev.clientY - r.top), `<b>Tháng ${i}</b>${rows}${extra}`);
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => { tip.style.opacity = 0; cx.setAttribute("opacity", 0); });
+}
+
+function fleetChart(rows) {
+  const box = document.getElementById("c-fleet");
+  const W = Math.max(300, box.clientWidth), H = 240, m = { l: 50, r: 8, t: 22, b: 40 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const vals = rows.map((r) => r.fleetNet);
+  const ticks = niceTicks(Math.min(0, ...vals), Math.max(...vals), 4);
+  const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const Y = (v) => m.t + ih - ((v - y0) / (y1 - y0)) * ih;
+  const gap = iw / rows.length, bw = Math.min(64, gap * 0.62);
+  // Màn hẹp thì rút gọn nhãn cho khỏi chồng nhau.
+  const compact = gap < 64;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dòng tiền ròng mỗi năm theo số xe">`;
+  for (const t of ticks) {
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/>`;
+    svg += `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${(t / 1000).toLocaleString("vi-VN")} tr</text>`;
+  }
+  rows.forEach((r, i) => {
+    const x = m.l + gap * i + (gap - bw) / 2, top = Y(Math.max(0, r.fleetNet)), bot = Y(Math.min(0, r.fleetNet));
+    const sel = r.n === S.n;
+    const h = Math.max(1, bot - top);
+    // Bo 4px ở đầu cột, đáy vuông bám trục.
+    const rr = Math.min(4, h);
+    svg += `<path d="M${x},${bot}V${top + rr}Q${x},${top} ${x + rr},${top}H${x + bw - rr}Q${x + bw},${top} ${x + bw},${top + rr}V${bot}Z" fill="${sel ? "var(--teal-700)" : "#9fd8d0"}"/>`;
+    const valueLabel = compact ? Math.round(r.fleetNet / 1000).toLocaleString("vi-VN") : tr(r.fleetNet);
+    svg += `<text x="${x + bw / 2}" y="${top - 6}" text-anchor="middle" style="fill:var(--ink);font-weight:${sel ? 700 : 400}">${valueLabel}</text>`;
+    svg += `<text x="${x + bw / 2}" y="${H - 22}" text-anchor="middle" style="font-weight:${sel ? 700 : 400};fill:var(--ink)">${r.n} xe</text>`;
+    svg += `<text x="${x + bw / 2}" y="${H - 7}" text-anchor="middle">${compact ? Math.round(r.u * 100) + "%" : "thuê " + pc(r.u * 100)}</text>`;
+    svg += `<rect class="hb" data-i="${i}" x="${m.l + gap * i}" y="${m.t}" width="${gap}" height="${ih}" fill="transparent"/>`;
+  });
+  svg += `</svg><div class="tip"></div>`;
+  box.innerHTML = svg;
+  const tip = box.querySelector(".tip"), svgEl = box.querySelector("svg");
+  box.querySelectorAll(".hb").forEach((el) => {
+    el.addEventListener("pointermove", (ev) => {
+      const r = rows[+el.dataset.i], b = svgEl.getBoundingClientRect();
+      tipAt(box, tip, ev.clientX - b.left, ev.clientY - b.top,
+        `<b>${r.n} xe</b>` +
+        `<div class="r"><span>Tỉ lệ thuê ngày thường</span><span>${pc(r.u * 100)}</span></div>` +
+        `<div class="r"><span>Dòng tiền ròng / năm</span><span>${tr(r.fleetNet)}</span></div>` +
+        `<div class="r"><span>Lãi thêm của xe cuối</span><span>${r.marginal === null ? "—" : tr(r.marginal)}</span></div>` +
+        `<div class="r"><span>Hoàn vốn</span><span>${months(r.capN / (r.fleetNet / 12))}</span></div>`);
+    });
+    el.addEventListener("pointerleave", () => (tip.style.opacity = 0));
+  });
+}
+
+// ---------------------------------------------------------------- Vẽ lại tất cả
+function render() {
+  for (const c of CONTROLS) if (!Array.isArray(c) && !c.seg) document.getElementById("v-" + c.id).textContent = c.fmt(S[c.id]);
+
+  const scen = scenarios(), mid = scen[1].m, N = S.n;
+  const cap = capital(), ex = exitValue(), cf = (mid.net * N) / 12;
+  const profit = cf * S.months + ex - cap;
+
+  document.getElementById("k-cap").textContent = tr(cap);
+  document.getElementById("k-cf").textContent = tr(cf);
+  document.getElementById("k-pb").textContent = cf > 0 ? months(cap / cf) : "không hoàn vốn";
+  document.getElementById("k-profit").textContent = tr(profit);
+  document.getElementById("k-profit").className = profit < 0 ? "neg" : "";
+  document.getElementById("k-profit-l").textContent = `Lãi ròng sau ${S.months} tháng, đã bán xe`;
+
+  const low = scen[0].m, lowCf = (low.net * N) / 12;
+  document.getElementById("verdict").innerHTML =
+    `Với <b>${N} xe</b>, kịch bản Vừa, tiền thuê sau chi phí và thuế đủ bù toàn bộ vốn sau <b>${cf > 0 ? months(cap / cf) : "— (không hoàn vốn)"}</b>. ` +
+    `Vì bán lại xe được ${S.exit}% giá mua, số vốn thật sự phải thu hồi chỉ khoảng <b>${tr(cap - ex)}</b>` +
+    (cf > 0 ? `, tức <b>${months((cap - ex) / cf)}</b>. ` : ". ") +
+    `Ở kịch bản Thấp, hoàn vốn bằng tiền thuê mất <b>${lowCf > 0 ? months(cap / lowCf) : "— (không hoàn vốn)"}</b>, nên tỉ lệ xe được thuê là con số cần theo dõi sát nhất.` +
+    (() => {
+      // Kịch bản giữ tỉ lệ thuê cố định; đội xe lớn hơn nhu cầu thì con số đó không còn thật.
+      const dem = 8 * (S.occ / 100) * (S.rr / 100) * S.bpr, uReal = Math.min(1, dem / N) * 100;
+      return uReal + 1 < S.uv
+        ? `<br><b class="neg">Lưu ý:</b> 8 phòng chỉ tạo ra khoảng ${dem.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} xe thuê mỗi ngày thường, nên ${N} xe chỉ có khách khoảng <b>${pc(uReal)}</b> số ngày, thấp hơn mức ${S.uv}% đang giả định. Muốn đội xe lớn cần thêm khách ngoài homestay (khách vãng lai, homestay đối tác).`
+        : "";
+    })();
+
+  cumulativeChart(scen);
+
+  // Nhu cầu: số xe thuê mỗi ngày thường chia đều cho đội xe.
+  const demand = 8 * (S.occ / 100) * (S.rr / 100) * S.bpr;
+  document.getElementById("demand-text").innerHTML =
+    `8 phòng × ${pc(S.occ)} công suất × ${pc(S.rr)} phòng có thuê × ${S.bpr.toLocaleString("vi-VN")} xe/phòng ≈ <b>${demand.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} xe được thuê mỗi ngày thường</b>. ` +
+    `Mua thêm xe khi nhu cầu không đổi chỉ làm tỉ lệ thuê mỗi xe giảm. Cột đậm là số xe đang chọn.`;
+  let prev = null;
+  const rows = [3, 4, 5, 6, 7, 8, 9, 10].map((n) => {
+    const u = Math.min(1, demand / n), m = perBike(u, S.uhv / 100);
+    const fleetNet = m.net * n, marginal = prev === null ? null : fleetNet - prev;
+    prev = fleetNet;
+    return { n, u, fleetNet, marginal, capN: capital(n) };
+  });
+  fleetChart(rows);
+  document.getElementById("t-demand").innerHTML =
+    `<thead><tr><th>Số xe</th><th>Thuê ngày thường</th><th>Dòng tiền / năm</th><th>Lãi thêm của xe cuối</th><th>Hoàn vốn</th></tr></thead><tbody>` +
+    rows.map((r) => `<tr class="${r.n === N ? "hl" : ""}"><td>${r.n} xe</td><td>${pc(r.u * 100)}</td><td>${vnd(r.fleetNet)}</td>` +
+      `<td class="${r.marginal < 0 ? "neg" : ""}">${r.marginal === null ? "—" : vnd(r.marginal)}</td><td>${months(r.capN / (r.fleetNet / 12))}</td></tr>`).join("") + `</tbody>`;
+
+  // Bảng vận hành
+  const row = (label, f, cls = "") => `<tr class="${cls}"><td>${label}</td>${scen.map((s) => `<td>${f(s.m)}</td>`).join("")}</tr>`;
+  document.getElementById("t-ops").innerHTML =
+    `<thead><tr><th>${N} xe · đơn vị đồng</th>${scen.map((s) => `<th>${s.name}<br><span class="note">${pc(s.u * 100)} / lễ ${pc(s.uh * 100)}</span></th>`).join("")}</tr></thead><tbody>` +
+    row("Ngày thuê mỗi xe / năm", (m) => Math.round(m.days)) +
+    row("Doanh thu", (m) => vnd(m.rev * N)) +
+    row("Bảo dưỡng, rửa xe, giao nhận", (m) => vnd(m.variable * N)) +
+    row("Chi phí cố định", (m) => vnd(m.fixed * N)) +
+    row("Dự phòng hư hỏng", (m) => vnd(m.reserve * N)) +
+    row("Thuế", (m) => vnd(m.tax * N)) +
+    row("Tổng chi phí vận hành", (m) => vnd(m.opex * N), "total") +
+    row("Dòng tiền ròng / năm", (m) => `<span class="${m.net < 0 ? "neg" : ""}">${vnd(m.net * N)}</span>`, "hl") +
+    row("Dòng tiền ròng / tháng", (m) => vnd((m.net * N) / 12), "hl") +
+    row("Hoàn vốn bằng tiền thuê", (m) => (m.net > 0 ? months(cap / (m.net * N / 12)) : "—")) +
+    `</tbody>`;
+
+  // Lãi ròng khi thanh lý
+  const rates = [60, 70, 75];
+  document.getElementById("t-exit").innerHTML =
+    `<thead><tr><th>Giữ xe</th>${rates.map((r) => `<th>Bán lại ${r}%</th>`).join("")}</tr></thead><tbody>` +
+    [12, 24, 36].map((mo) => `<tr class="${mo === S.months ? "hl" : ""}"><td>${mo} tháng</td>` +
+      rates.map((r) => {
+        const t = cf * mo + S.price * r / 100 * N - cap;
+        return `<td class="${t < 0 ? "neg" : ""}">${vnd(t)}<br><span class="note">${pc((t / cap) * 100 / (mo / 12))}/năm trên vốn</span></td>`;
+      }).join("") + `</tr>`).join("") + `</tbody>`;
+
+  // Vốn
+  const parts = [["Sang tên, lệ phí", 400], ["Thiết bị định vị GPS", 600], ["2 mũ bảo hiểm + 2 áo mưa", 400], ["Bảo dưỡng tổng trước khi cho thuê", 1000]];
+  const sc = S.setup / 2400;
+  document.getElementById("t-cap").innerHTML =
+    `<thead><tr><th>Khoản</th><th>Mỗi xe</th><th>${N} xe</th></tr></thead><tbody>` +
+    `<tr><td>Giá mua xe</td><td>${vnd(S.price)}</td><td>${vnd(S.price * N)}</td></tr>` +
+    parts.map(([l, v]) => `<tr><td>${l}</td><td>${vnd(v * sc)}</td><td>${vnd(v * sc * N)}</td></tr>`).join("") +
+    `<tr class="total"><td>Tổng vốn</td><td>${vnd(S.price + S.setup)}</td><td>${vnd(cap)}</td></tr></tbody>`;
+}
+
+// Giữ lại các số đang kéo khi trang được cập nhật phiên bản mới.
+window.claude?.hot?.snapshot?.(() => ({ ...S }));
+const boot = (d) => { if (d && typeof d === "object") for (const key in DEFAULTS) if (typeof d[key] === "number") S[key] = d[key]; buildControls(); render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+// Biểu đồ vẽ theo bề rộng thật để chữ không bị co nhỏ trên điện thoại.
+let rz;
+addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 120); });
+</script>
+</body>
+</html>
