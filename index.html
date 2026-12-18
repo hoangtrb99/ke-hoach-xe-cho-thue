@@ -36,6 +36,7 @@
   .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
   .kpi b { display: block; font-size: 22px; line-height: 1.25; color: var(--teal-700); font-variant-numeric: tabular-nums; }
   .kpi span { font-size: 12px; color: var(--ink-2); }
+  .kpi b.neg { color: var(--red); }
   .verdict { background: var(--teal-50); border-left: 4px solid var(--teal-600); padding: 10px 14px; border-radius: 0 10px 10px 0; margin-bottom: 16px; font-size: 14px; }
   .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); margin: 0 0 6px; }
   .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
@@ -88,7 +89,7 @@
 
     <section>
       <h2>Tiền lũy kế theo tháng</h2>
-      <p class="note">Bắt đầu âm bằng số vốn bỏ ra, mỗi tháng cộng dòng tiền ròng. Cắt đường 0 là hoàn vốn. Chấm cuối mỗi đường là số tiền sau khi bán xe ở tháng thanh lý.</p>
+      <p class="note">Bắt đầu âm bằng số vốn bỏ ra, mỗi tháng cộng dòng tiền ròng. Cắt đường 0 là hoàn vốn. Chấm cuối mỗi đường là số tiền sau khi bán xe ở tháng cuối cùng.</p>
       <div class="legend" id="lg-cum"></div>
       <div class="chart" id="c-cum"></div>
     </section>
@@ -106,7 +107,7 @@
     </section>
 
     <section>
-      <h2>Lãi ròng theo thời gian giữ xe và giá thanh lý (kịch bản Vừa)</h2>
+      <h2>Lãi ròng theo thời gian kinh doanh và giá bán lại xe (kịch bản Vừa)</h2>
       <table id="t-exit"></table>
       <p class="note">Thanh lý 70–75% là khá lạc quan với xe cũ chạy cho thuê 2–3 năm (25.000–40.000 km). Cột 60% để xem phương án xấu.</p>
     </section>
@@ -173,7 +174,7 @@ const pc = (v) => v.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + "%";
 
 const CONTROLS = [
   ["Đội xe"],
-  { id: "n", label: "Số xe", seg: [3, 4, 5, 6, 7, 8, 9, 10] },
+  { id: "n", label: "Số xe", seg: [4, 5, 6, 7, 8, 9, 10] },
   { id: "price", label: "Giá mua mỗi xe", min: 12000, max: 22000, step: 500, fmt: tr },
   { id: "setup", label: "Chuẩn bị mỗi xe (giấy tờ, GPS, mũ…)", min: 0, max: 5000, step: 100, fmt: tr },
   ["Giá thuê"],
@@ -190,7 +191,7 @@ const CONTROLS = [
   { id: "res", label: "Dự phòng hư hỏng", min: 0, max: 15, step: 1, fmt: (v) => v + "% doanh thu" },
   { id: "tax", label: "Thuế", min: 0, max: 15, step: 1, fmt: (v) => v + "% doanh thu" },
   ["Thanh lý"],
-  { id: "months", label: "Giữ xe", min: 6, max: 48, step: 6, fmt: (v) => v + " tháng" },
+  { id: "months", label: "Thời gian kinh doanh, hết hạn bán xe", min: 3, max: 36, step: 3, fmt: (v) => v + " tháng" },
   { id: "exit", label: "Giá bán lại", min: 40, max: 90, step: 5, fmt: (v) => v + "% giá mua" },
   ["Nhu cầu từ 8 phòng"],
   { id: "occ", label: "Công suất phòng", min: 20, max: 100, step: 5, fmt: pc },
@@ -281,7 +282,7 @@ function cumulativeChart(scen) {
     svg += `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${(t / 1000).toLocaleString("vi-VN")} tr</text>`;
   }
   svg += `<text x="${m.l + 4}" y="${Y(0) - 5}">Hoàn vốn</text>`;
-  const step = T <= 24 && W >= 500 ? 6 : 12;
+  const step = T <= 9 ? 1 : T <= 18 ? 3 : T <= 24 && W >= 500 ? 6 : 12;
   for (let i = 0; i <= T; i += step) svg += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${i === 0 ? "Tháng 0" : i}</text>`;
   // Đường thanh lý
   svg += `<line x1="${X(T)}" x2="${X(T)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--line)" stroke-width="1"/>`;
@@ -377,13 +378,16 @@ function render() {
   document.getElementById("k-pb").textContent = cf > 0 ? months(cap / cf) : "không hoàn vốn";
   document.getElementById("k-profit").textContent = tr(profit);
   document.getElementById("k-profit").className = profit < 0 ? "neg" : "";
-  document.getElementById("k-profit-l").textContent = `Lãi ròng sau ${S.months} tháng, đã bán xe`;
+  document.getElementById("k-profit-l").textContent = `Lãi ròng nếu làm ${S.months} tháng rồi bán xe`;
 
   const low = scen[0].m, lowCf = (low.net * N) / 12;
   document.getElementById("verdict").innerHTML =
     `Với <b>${N} xe</b>, kịch bản Vừa, tiền thuê sau chi phí và thuế đủ bù toàn bộ vốn sau <b>${cf > 0 ? months(cap / cf) : "— (không hoàn vốn)"}</b>. ` +
-    `Vì bán lại xe được ${S.exit}% giá mua, số vốn thật sự phải thu hồi chỉ khoảng <b>${tr(cap - ex)}</b>` +
-    (cf > 0 ? `, tức <b>${months((cap - ex) / cf)}</b>. ` : ". ") +
+    `Vì bán lại xe được ${S.exit}% giá mua, số vốn thật sự phải thu hồi chỉ khoảng <b>${tr(cap - ex)}</b>. ` +
+    (cf > 0
+      ? `Nếu chỉ làm <b>${S.months} tháng</b> rồi bán xe: ${profit >= 0 ? "lãi" : "lỗ"} <b class="${profit < 0 ? "neg" : ""}">${tr(Math.abs(profit))}</b>. ` +
+        `Muốn không lỗ phải làm ít nhất <b>${months((cap - ex) / cf)}</b>. `
+      : "") +
     `Ở kịch bản Thấp, hoàn vốn bằng tiền thuê mất <b>${lowCf > 0 ? months(cap / lowCf) : "— (không hoàn vốn)"}</b>, nên tỉ lệ xe được thuê là con số cần theo dõi sát nhất.` +
     (() => {
       // Kịch bản giữ tỉ lệ thuê cố định; đội xe lớn hơn nhu cầu thì con số đó không còn thật.
@@ -401,7 +405,7 @@ function render() {
     `8 phòng × ${pc(S.occ)} công suất × ${pc(S.rr)} phòng có thuê × ${S.bpr.toLocaleString("vi-VN")} xe/phòng ≈ <b>${demand.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} xe được thuê mỗi ngày thường</b>. ` +
     `Mua thêm xe khi nhu cầu không đổi chỉ làm tỉ lệ thuê mỗi xe giảm. Cột đậm là số xe đang chọn.`;
   let prev = null;
-  const rows = [3, 4, 5, 6, 7, 8, 9, 10].map((n) => {
+  const rows = [4, 5, 6, 7, 8, 9, 10].map((n) => {
     const u = Math.min(1, demand / n), m = perBike(u, S.uhv / 100);
     const fleetNet = m.net * n, marginal = prev === null ? null : fleetNet - prev;
     prev = fleetNet;
@@ -432,11 +436,11 @@ function render() {
   // Lãi ròng khi thanh lý
   const rates = [60, 70, 75];
   document.getElementById("t-exit").innerHTML =
-    `<thead><tr><th>Giữ xe</th>${rates.map((r) => `<th>Bán lại ${r}%</th>`).join("")}</tr></thead><tbody>` +
-    [12, 24, 36].map((mo) => `<tr class="${mo === S.months ? "hl" : ""}"><td>${mo} tháng</td>` +
+    `<thead><tr><th>Kinh doanh trong</th>${rates.map((r) => `<th>Bán lại ${r}%</th>`).join("")}</tr></thead><tbody>` +
+    [...new Set([3, 6, 12, 24, 36, S.months])].sort((a, b) => a - b).map((mo) => `<tr class="${mo === S.months ? "hl" : ""}"><td>${mo} tháng</td>` +
       rates.map((r) => {
         const t = cf * mo + S.price * r / 100 * N - cap;
-        return `<td class="${t < 0 ? "neg" : ""}">${vnd(t)}<br><span class="note">${pc((t / cap) * 100 / (mo / 12))}/năm trên vốn</span></td>`;
+        return `<td class="${t < 0 ? "neg" : ""}">${vnd(t)}<br><span class="note">${pc((t / cap) * 100)} trên vốn</span></td>`;
       }).join("") + `</tr>`).join("") + `</tbody>`;
 
   // Vốn
